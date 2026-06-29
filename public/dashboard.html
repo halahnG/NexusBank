@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexusBank - Dashboard Premium</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Boxicons for clear navigation icons -->
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <!-- Chart.js for Analytical Dashboard -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- Prominent Navigation with Icons and Text -->
+        <aside class="sidebar">
+            <div class="brand">
+                <i class='bx bx-hive'></i>
+                <span>NexusBank</span>
+            </div>
+            
+            <nav style="flex: 1;">
+                <ul class="nav-menu">
+                    <li>
+                        <a href="#" class="nav-item active" data-target="resumen">
+                            <i class='bx bx-home-alt'></i>
+                            <span>Resumen</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-item" data-target="operaciones">
+                            <i class='bx bx-transfer'></i>
+                            <span>Operaciones</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-item" data-target="analisis">
+                            <i class='bx bx-line-chart'></i>
+                            <span>Análisis Patrimonial</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-item" data-target="tarjetas">
+                            <i class='bx bx-credit-card'></i>
+                            <span>Tarjetas</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-item" data-target="inversiones">
+                            <i class='bx bx-trending-up'></i>
+                            <span>Inversiones</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <ul class="nav-menu mt-2">
+                <li>
+                    <a href="#" class="nav-item" data-target="ajustes">
+                        <i class='bx bx-cog'></i>
+                        <span>Ajustes</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="nav-item" id="logoutBtn">
+                        <i class='bx bx-log-out'></i>
+                        <span>Cerrar Sesión</span>
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="header">
+                <div class="welcome-text">
+                    Hola, <span id="userName">Cargando...</span> 👋
+                </div>
+                <div class="user-profile">
+                    <span style="font-weight: 500; margin-left: 8px;">Cuenta Premium</span>
+                    <div class="avatar" id="userInitials">U</div>
+                </div>
+            </header>
+
+            <!-- 1. RESUMEN VIEW -->
+            <div id="view-resumen" class="view-section active">
+                <div class="top-widgets">
+                    <!-- Balances Container -->
+                    <div style="display: flex; flex-direction: column; gap: 1rem;">
+                        <!-- Saldo Total -->
+                        <div class="card balance-card" style="background: linear-gradient(135deg, var(--primary-color) 0%, #ff7f50 100%); position: relative;">
+                            <div class="balance-label" style="color: #fff; opacity: 0.9;">Saldo Total General</div>
+                            <div class="balance-amount" id="userTotalBalance" style="margin-bottom: 1rem;">$0</div>
+                            <button class="btn" style="background: rgba(255,255,255,0.2); color: white; padding: 8px 16px; font-size: 0.9rem; width: auto;" onclick="document.querySelector('[data-target=\'tarjetas\']').click()">Ver Detalle Tarjetas <i class='bx bx-credit-card-front'></i></button>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <!-- Account Balance -->
+                            <div class="card balance-card" style="padding: 1.5rem;">
+                                <div class="balance-label">Cuenta Principal</div>
+                                <div class="balance-amount" id="userBalance" style="font-size: 2rem;">$0</div>
+                            </div>
+                            <!-- Savings Balance -->
+                            <div class="card balance-card" style="padding: 1.5rem;">
+                                <div class="balance-label">Cuenta de Ahorros</div>
+                                <div class="balance-amount" id="userSavingsBalance" style="font-size: 2rem; margin-bottom: 1rem;">$0</div>
+                                <button class="btn btn-secondary" style="padding: 8px 16px; font-size: 0.9rem;" onclick="document.getElementById('savingsModal').classList.add('show')">Transferir <i class='bx bx-transfer'></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fast Transfer Flow (Prominent) -->
+                    <div class="card transfer-card">
+                        <h3 class="transfer-title"><i class='bx bx-send'></i> Transferencia Rápida</h3>
+                        <form id="transferForm">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <div class="form-group mb-1">
+                                    <label class="form-label" for="targetAccount">Cuenta Destino</label>
+                                    <div class="input-with-icon">
+                                        <i class='bx bx-hash'></i>
+                                        <input type="text" id="targetAccount" class="form-control" placeholder="Ej. 123456789" required>
+                                    </div>
+                                </div>
+                                <div class="form-group mb-1">
+                                    <label class="form-label" for="transferAmount">Monto ($)</label>
+                                    <div class="input-with-icon">
+                                        <i class='bx bx-dollar'></i>
+                                        <input type="number" id="transferAmount" class="form-control" placeholder="0" min="1" step="1" required>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn" id="transferBtn">
+                                <span>Transferir Ahora</span> <i class='bx bx-check-circle'></i>
+                            </button>
+                        </form>
+                        <div id="transferFeedback" class="feedback-msg hidden"></div>
+                        
+                        <!-- Contactos Frecuentes -->
+                        <div style="margin-top: 2rem; border-top: 1px solid var(--glass-border); padding-top: 1.5rem;">
+                            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">Contactos Rápidos</p>
+                            <div style="display: flex; gap: 15px;">
+                                <div style="display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer;" onclick="document.getElementById('targetAccount').value='maria'">
+                                    <div class="avatar" style="width: 40px; height: 40px; font-size: 1rem; background: linear-gradient(135deg, #e56b6b, #b54a4a);">M</div>
+                                    <span style="font-size: 0.8rem; color: var(--text-muted);">María</span>
+                                </div>
+                                <div style="display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer;" onclick="document.getElementById('targetAccount').value='carlos'">
+                                    <div class="avatar" style="width: 40px; height: 40px; font-size: 1rem; background: linear-gradient(135deg, #6be585, #4ab564);">C</div>
+                                    <span style="font-size: 0.8rem; color: var(--text-muted);">Carlos</span>
+                                </div>
+                                <div style="display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer;" onclick="document.getElementById('targetAccount').value='sofia'">
+                                    <div class="avatar" style="width: 40px; height: 40px; font-size: 1rem; background: linear-gradient(135deg, #88bbd4, #5c8ca6);">S</div>
+                                    <span style="font-size: 0.8rem; color: var(--text-muted);">Sofía</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analytics & Recent Split -->
+                <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 2rem;">
+                    <!-- Analytics Dashboard -->
+                    <div class="card">
+                        <h3 class="transfer-title"><i class='bx bx-pie-chart-alt-2'></i> Distribución</h3>
+                        <div style="height: 300px; width: 100%; display: flex; justify-content: center; align-items: center;">
+                            <canvas id="expensesChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Recent Transactions -->
+                    <div class="card">
+                        <h3 class="transfer-title"><i class='bx bx-list-ul'></i> Movimientos Recientes</h3>
+                        <ul class="transactions-list" id="transactionsList">
+                            <div style="text-align: center; color: var(--text-muted); padding: 2rem;">
+                                Cargando movimientos...
+                            </div>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. OPERACIONES VIEW -->
+            <div id="view-operaciones" class="view-section">
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+                        <h3 class="transfer-title" style="margin-bottom: 0;"><i class='bx bx-list-ul'></i> Historial Completo de Operaciones</h3>
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <select id="categoryFilter" class="form-control" style="width: auto; padding: 10px;">
+                                <option value="">Todas las Categorías</option>
+                            </select>
+                            <input type="text" id="searchInput" class="form-control" placeholder="Buscar por concepto..." style="width: 250px; padding: 10px;">
+                            <button class="btn btn-secondary" id="filterBtn" style="width: auto; padding: 10px 16px;"><i class='bx bx-search'></i> Buscar</button>
+                        </div>
+                    </div>
+                    <ul class="transactions-list" id="fullTransactionsList">
+                        <!-- Loaded dynamically -->
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 3. ANÁLISIS VIEW -->
+            <div id="view-analisis" class="view-section">
+                <div class="card" style="margin-bottom: 2rem;">
+                    <h3 class="transfer-title"><i class='bx bx-line-chart'></i> Reporte Financiero Mensual</h3>
+                    <div style="height: 400px; width: 100%; display: flex; justify-content: center; align-items: center;">
+                        <canvas id="bigExpensesChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. TARJETAS VIEW -->
+            <div id="view-tarjetas" class="view-section">
+                <div class="card" style="margin-bottom: 2rem;">
+                    <h3 class="transfer-title"><i class='bx bx-pie-chart-alt'></i> Resumen Consolidado de Tarjetas</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+                        <div>
+                            <p style="color: var(--text-muted);">Liquidez Total (Débito)</p>
+                            <div class="balance-amount" style="font-size: 2rem;" id="totalDebitAvailable">$0</div>
+                        </div>
+                        <div>
+                            <p style="color: var(--text-muted);">Cupo Disponible (Crédito)</p>
+                            <div class="balance-amount" style="font-size: 2rem;" id="totalCreditAvailable">$0</div>
+                        </div>
+                        <div>
+                            <p style="color: var(--text-muted);">Deuda Total Consolidada</p>
+                            <div class="balance-amount" style="font-size: 2rem; color: #ff6b6b;" id="totalCardsDebt">$0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                    <h3 class="transfer-title" style="margin-bottom: 0;"><i class='bx bx-credit-card'></i> Tus Tarjetas</h3>
+                    <button class="btn" onclick="document.getElementById('addCardModal').classList.add('show')"><i class='bx bx-plus'></i> Añadir Tarjeta de Otro Banco</button>
+                </div>
+                <div style="display: flex; gap: 2rem; flex-wrap: wrap; margin-bottom: 2rem;" id="cardsContainer">
+                    <!-- Tarjeta de Débito -->
+                    <div class="black-card" id="debitCardEl" style="background: linear-gradient(135deg, #1a1614 0%, #2a2421 100%);">
+                        <div>
+                            <div style="display: flex; justify-content: space-between; align-items: start;">
+                                <div style="font-size: 0.9rem; margin-bottom: 1rem; color: var(--primary-color);">Débito Platinum</div>
+                                <button class="lock-card-btn" title="Congelar Tarjeta" data-type="debit"><i class='bx bx-lock-open-alt'></i></button>
+                            </div>
+                            <div class="card-chip"></div>
+                            <div style="display: flex; align-items: center; justify-content: space-between;">
+                                <div class="card-number debit-card-number" data-full="4512 3456 7890 8821" data-cvv="123">**** **** **** 8821</div>
+                                <button class="btn-icon toggle-card-data" title="Ver Datos" data-target=".debit-card-number"><i class='bx bx-show'></i></button>
+                            </div>
+                        </div>
+                        <div class="card-details">
+                            <div>
+                                <div style="font-size: 0.7rem; text-transform: uppercase;">Titular</div>
+                                <div class="cardHolderNameDisplay">CARGANDO...</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 0.7rem; text-transform: uppercase;">Saldo</div>
+                                <div class="debitBalanceDisplay">$0</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Tarjeta de Crédito -->
+                    <div class="black-card" id="creditCardEl">
+                        <div>
+                            <div style="display: flex; justify-content: space-between; align-items: start;">
+                                <div style="font-size: 0.9rem; margin-bottom: 1rem; color: #fff;">Crédito Infinite</div>
+                                <button class="lock-card-btn" title="Congelar Tarjeta" data-type="credit"><i class='bx bx-lock-open-alt'></i></button>
+                            </div>
+                            <div class="card-chip"></div>
+                            <div style="display: flex; align-items: center; justify-content: space-between;">
+                                <div class="card-number credit-card-number" data-full="3700 8922 4531 4281" data-cvv="456">**** **** **** 4281</div>
+                                <button class="btn-icon toggle-card-data" title="Ver Datos" data-target=".credit-card-number"><i class='bx bx-show'></i></button>
+                            </div>
+                        </div>
+                        <div class="card-details">
+                            <div>
+                                <div style="font-size: 0.7rem; text-transform: uppercase;">Titular</div>
+                                <div class="cardHolderNameDisplay">CARGANDO...</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 0.7rem; text-transform: uppercase;">Expira</div>
+                                <div>12/28</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Debts Panel -->
+                <div class="card" style="margin-bottom: 2rem;">
+                    <h3 class="transfer-title"><i class='bx bx-calendar-exclamation'></i> Gestión de Deudas y Próximos Pagos</h3>
+                    <ul class="transactions-list" id="debtsListContainer">
+                        <div style="text-align: center; color: var(--text-muted); padding: 2rem; width: 100%;">
+                            Calculando deudas...
+                        </div>
+                    </ul>
+                </div>
+
+                <div class="card" style="max-width: 600px;">
+                    <h4 style="margin-bottom: 1rem;">Línea de Crédito Infinite</h4>
+                    <div class="balance-amount" style="font-size: 2.5rem;" id="creditUsedAmount">$0</div>
+                    <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Crédito Disponible: <span id="creditAvailableAmount">$0</span></p>
+                    <form id="payCardForm" style="display: flex; gap: 10px; align-items: center;">
+                        <input type="number" id="payCardAmount" class="form-control" placeholder="Monto a pagar" min="1" step="1" style="flex: 1; padding: 10px;" required>
+                        <button type="submit" class="btn btn-secondary" id="payCardBtn" style="width: auto; padding: 10px 16px;">Pagar Crédito</button>
+                    </form>
+                    <div id="payCardFeedback" class="feedback-msg hidden" style="margin-top: 10px;"></div>
+                </div>
+            </div>
+
+            <!-- 5. INVERSIONES VIEW -->
+            <div id="view-inversiones" class="view-section">
+                <div class="card" style="margin-bottom: 2rem;">
+                    <h3 class="transfer-title"><i class='bx bx-trending-up'></i> Portafolio de Inversiones</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div>
+                            <p style="color: var(--text-muted);">Total Invertido</p>
+                            <div class="balance-amount" style="font-size: 2rem;" id="totalInvestments">$0</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3 class="transfer-title" style="margin-bottom: 1rem;"><i class='bx bx-list-ul'></i> Mis Fondos</h3>
+                <div style="display: flex; gap: 2rem; flex-wrap: wrap;" id="investmentsContainer">
+                    <div style="text-align: center; color: var(--text-muted); padding: 2rem; width: 100%;">
+                        Cargando inversiones...
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. AJUSTES VIEW -->
+            <div id="view-ajustes" class="view-section">
+                <div class="card settings-form">
+                    <h3 class="transfer-title"><i class='bx bx-cog'></i> Configuración de la Cuenta</h3>
+                    <form onsubmit="event.preventDefault(); alert('Preferencias guardadas (Prototipo)');">
+                        <div class="form-group">
+                            <label class="form-label">Nombre para Mostrar</label>
+                            <input type="text" class="form-control" id="settingsName" value="Usuario Demo">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Correo Electrónico</label>
+                            <input type="email" class="form-control" value="demo@nexusbank.com" disabled>
+                        </div>
+                        <div class="form-group">
+                <h3 class="transfer-title" style="margin-bottom: 2rem;"><i class='bx bx-cog'></i> Configuración de Cuenta</h3>
+                <div style="display: flex; gap: 2rem; flex-wrap: wrap;">
+                    
+                    <!-- Perfil -->
+                    <div class="card" style="flex: 1; min-width: 300px;">
+                        <h4 style="margin-bottom: 1.5rem;">Perfil de Usuario</h4>
+                        <form id="profileForm" class="settings-form">
+                            <div class="form-group">
+                                <label class="form-label">Nombre Completo</label>
+                                <input type="text" id="settingsName" class="form-control" style="color: #fff;" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Moneda Principal</label>
+                                <select class="form-control" disabled>
+                                    <option>CLP - Peso Chileno</option>
+                                    <option>USD - Dólar Estadounidense</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn" id="saveProfileBtn">Guardar Perfil</button>
+                            <div id="profileFeedback" class="feedback-msg hidden" style="margin-top: 10px;"></div>
+                        </form>
+                    </div>
+
+                    <!-- Seguridad -->
+                    <div class="card" style="flex: 1; min-width: 300px;">
+                        <h4 style="margin-bottom: 1.5rem;">Seguridad</h4>
+                        <form id="securityForm" class="settings-form">
+                            <div class="form-group">
+                                <label class="form-label">Contraseña Actual</label>
+                                <input type="password" id="currentPassword" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Nueva Contraseña</label>
+                                <input type="password" id="newPassword" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Confirmar Nueva Contraseña</label>
+                                <input type="password" id="confirmPassword" class="form-control" required>
+                            </div>
+                            <button type="submit" class="btn btn-secondary" id="savePasswordBtn">Cambiar Contraseña</button>
+                            <div id="securityFeedback" class="feedback-msg hidden" style="margin-top: 10px;"></div>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Security PIN Modal -->
+    <div id="pinModal" class="modal-overlay hidden">
+        <div class="modal-content card" style="text-align: center;">
+            <i class='bx bx-lock-alt' style="font-size: 3rem; color: var(--primary-color); margin-bottom: 1rem;"></i>
+            <h3 id="pinModalTitle">Seguridad NexusBank</h3>
+            <p id="pinModalDesc" style="color: var(--text-muted); margin-bottom: 1.5rem;">Cargando...</p>
+            <form id="pinForm">
+                <input type="password" id="pinInput" class="form-control" maxlength="4" placeholder="••••" style="text-align: center; font-size: 2rem; letter-spacing: 15px; margin-bottom: 1rem;" required>
+                <div id="pinModalFeedback" class="error-message" style="margin-bottom: 1rem;"></div>
+                <div style="display: flex; gap: 10px;">
+                    <button type="button" class="btn btn-secondary" id="cancelPinBtn">Cancelar</button>
+                    <button type="submit" class="btn">Confirmar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Savings Modal -->
+    <div id="savingsModal" class="modal-overlay">
+        <div class="modal-content card" style="max-width: 400px; padding: 2rem;">
+            <h3 style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px;"><i class='bx bx-transfer' style="color: var(--primary-color); font-size: 1.5rem;"></i> Transferir a Ahorros</h3>
+            <form id="savingsForm">
+                <div class="form-group">
+                    <label class="form-label">Dirección</label>
+                    <select id="savingsDirection" class="form-control" style="padding: 10px;">
+                        <option value="to_savings">Cuenta Principal ➔ Cuenta de Ahorros</option>
+                        <option value="to_main">Cuenta de Ahorros ➔ Cuenta Principal</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Monto ($)</label>
+                    <input type="number" id="savingsAmount" class="form-control" placeholder="Ej. 10000" min="1" step="1" required>
+                </div>
+                <div id="savingsFeedback" class="feedback-msg hidden" style="margin-bottom: 1rem;"></div>
+                <div style="display: flex; gap: 10px;">
+                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('savingsModal').classList.remove('show')">Cancelar</button>
+                    <button type="submit" class="btn" id="savingsSubmitBtn">Confirmar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Card Modal -->
+    <div id="addCardModal" class="modal-overlay">
+        <div class="modal-content card" style="max-width: 400px; padding: 2rem;">
+            <h3 style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px;"><i class='bx bx-credit-card' style="color: var(--primary-color); font-size: 1.5rem;"></i> Añadir Tarjeta Externa</h3>
+            <form id="addCardForm">
+                <div class="form-group">
+                    <label class="form-label">Banco de Origen</label>
+                    <input type="text" id="addCardBank" class="form-control" placeholder="Ej. Banco Estado" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Tipo de Tarjeta</label>
+                    <select id="addCardType" class="form-control" style="padding: 10px;" onchange="document.getElementById('addCardDebtGroup').style.display = this.value === 'credit' ? 'block' : 'none'; document.getElementById('addCardBalanceLabel').textContent = this.value === 'credit' ? 'Cupo Aprobado' : 'Saldo Disponible';">
+                        <option value="debit">Débito</option>
+                        <option value="credit">Crédito</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Número de Tarjeta Completo</label>
+                    <input type="text" id="addCardNumber" class="form-control" placeholder="Ej. 1234567890123456" maxlength="16" pattern="\d{16}" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" id="addCardBalanceLabel">Saldo Disponible</label>
+                    <input type="number" id="addCardBalance" class="form-control" placeholder="0" min="0" step="1" required>
+                </div>
+                <div class="form-group" id="addCardDebtGroup" style="display: none;">
+                    <label class="form-label">Deuda Actual</label>
+                    <input type="number" id="addCardDebt" class="form-control" placeholder="0" min="0" step="1">
+                </div>
+                <div id="addCardFeedback" class="feedback-msg hidden" style="margin-bottom: 1rem;"></div>
+                <div style="display: flex; gap: 10px;">
+                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('addCardModal').classList.remove('show')">Cancelar</button>
+                    <button type="submit" class="btn" id="addCardSubmitBtn">Añadir Tarjeta</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/dashboard.js"></script>
+</body>
+</html>
